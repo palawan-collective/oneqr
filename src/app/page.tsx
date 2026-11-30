@@ -24,7 +24,7 @@ export default function Landing() {
       </p>
 
       <div className="mt-9 flex flex-wrap gap-3">
-        <Link href="/onboard" className="btn-primary px-6 py-3">Set up your OneQR</Link>
+        <Link href="/buy" className="btn-primary px-6 py-3">See the offer and buy</Link>
         <Link href="/m/demo?table=1" className="btn-ghost px-6 py-3">See a guest page</Link>
       </div>
       <p className="mt-3 text-sm muted">Setup takes five minutes. No code, no downloads.</p>
