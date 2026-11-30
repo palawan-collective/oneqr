@@ -1,8 +1,8 @@
-# Sofra — single-container self-host image
+# OneQR — single-container self-host image
 
 FROM node:22-alpine AS builder
 WORKDIR /app
-ENV DATABASE_URL=file:/app/data/sofra.db
+ENV DATABASE_URL=file:/app/data/oneqr.db
 COPY package.json package-lock.json* ./
 COPY prisma ./prisma
 RUN npm ci --no-audit --no-fund || npm install --no-audit --no-fund
@@ -25,7 +25,7 @@ RUN mkdir -p /clitools && cd /clitools \
 FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
-ENV DATABASE_URL=file:/app/data/sofra.db
+ENV DATABASE_URL=file:/app/data/oneqr.db
 # Next's standalone server binds to $HOSTNAME, and container runtimes set that
 # to the container ID — which resolves nowhere, so the server never starts.
 ENV HOSTNAME=0.0.0.0
@@ -40,10 +40,11 @@ COPY --from=builder /app/node_modules/@prisma/client ./node_modules/@prisma/clie
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/scripts ./scripts
 COPY --from=builder /app/src ./src
+COPY --from=builder /app/public ./public
 COPY docker-entrypoint.sh ./
 
-RUN mkdir -p /app/data
-VOLUME /app/data
+RUN mkdir -p /app/data /app/public/uploads
+VOLUME /app/data /app/public/uploads
 EXPOSE 3000
 
 CMD ["./docker-entrypoint.sh"]

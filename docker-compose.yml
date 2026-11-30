@@ -1,17 +1,22 @@
 services:
-  sofra:
+  oneqr:
     build: .
     ports:
-      - "3000:3000"
+      - "3010:3000"
     environment:
       - SESSION_SECRET=${SESSION_SECRET:-change-me-in-production}
-      - DATABASE_URL=file:/app/data/sofra.db
-      # Load the demo venue on first start:
+      - TABLE_TOKEN_SECRET=${TABLE_TOKEN_SECRET:-change-me-too}
+      - DESK_PASSWORD=${DESK_PASSWORD:-change-me}
+      - DATABASE_URL=file:/app/data/oneqr.db
+      - AI_BASE_URL=${AI_BASE_URL:-https://openrouter.ai/api/v1}
+      - AI_MODEL=${AI_MODEL:-openai/gpt-4o-mini}
+      # - BASE_URL=https://oneqr.merqato.digital
       # - SEED_DEMO=1
-      # - BASE_URL=https://menu.example.com
     volumes:
-      - sofra-data:/app/data
+      - oneqr-data:/app/data
+      - oneqr-uploads:/app/public/uploads
     restart: unless-stopped
 
 volumes:
-  sofra-data:
+  oneqr-data:
+  oneqr-uploads:
