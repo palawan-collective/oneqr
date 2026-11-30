@@ -36,7 +36,7 @@ export async function setSessionCookie(userId: string) {
   store.set(COOKIE, createSessionValue(userId), {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: false,
     maxAge: MAX_AGE,
     path: "/",
   });

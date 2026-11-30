@@ -20,7 +20,7 @@ export async function setDeskSession() {
   store.set(COOKIE, token(), {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: false,
     maxAge: 60 * 60 * 24 * 30,
     path: "/",
   });
