@@ -22,6 +22,7 @@ type Body = {
   reviewsUrl?: string;
   whatsapp?: string;
   aiKey?: string;
+  menuLines?: string;
 };
 
 function str(v: unknown, max = 2000): string {
@@ -112,6 +113,31 @@ export async function POST(req: Request) {
       await tx.table.createMany({
         data: Array.from({ length: tableCount }, (_, i) => ({ venueId: v.id, number: i + 1 })),
       });
+
+      // "Dish name, 250" lines become a real menu. This is what the operator
+      // pastes when a client sends a photo or spreadsheet of their menu.
+      const lines = str(b.menuLines, 20_000)
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      const parsed = lines
+        .map((line) => /^(.+?)\s*[,:]\s*([0-9]+(?:\.[0-9]{1,2})?)\s*$/.exec(line))
+        .filter((m): m is RegExpExecArray => Boolean(m));
+      if (parsed.length) {
+        const category = await tx.category.create({
+          data: { venueId: v.id, nameJson: packJson({ en: "Menu", tl: "Menu" }), sort: 0 },
+        });
+        await tx.menuItem.createMany({
+          data: parsed.map((m, i) => ({
+            venueId: v.id,
+            categoryId: category.id,
+            nameJson: packJson({ en: m[1].trim() }),
+            priceMinor: Math.round(Number(m[2]) * 100),
+            sort: i,
+            available: true,
+          })),
+        });
+      }
       return u;
     });
 
