@@ -122,7 +122,8 @@ export default function DeskClient() {
       <div className="flex items-center gap-3">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-white">◉</span>
         <h1 className="text-2xl font-bold">OneQR Desk</h1>
-        <button onClick={() => setShowForm(!showForm)} className="btn-primary ml-auto px-4 py-2">+ New client</button>
+        <a href="/agent-desk" className="btn-ghost ml-auto px-4 py-2">Proposal tool</a>
+        <button onClick={() => setShowForm(!showForm)} className="btn-primary px-4 py-2">+ New client</button>
       </div>
 
       {created && (
