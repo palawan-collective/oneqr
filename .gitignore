@@ -13,6 +13,9 @@ data/
 *.db-wal
 *.db-shm
 
+# runtime uploads
+public/uploads/
+
 # env
 .env
 .env.local

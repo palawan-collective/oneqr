@@ -23,7 +23,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <header className="no-print sticky top-0 z-30 border-b line" style={{ background: "var(--card)" }}>
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
           <Link href="/admin" className="mr-2 flex items-center gap-2 font-bold">
-            🍽️ Sofra
+            ◉ OneQR
           </Link>
           <nav className="flex flex-1 flex-wrap gap-1 text-sm">
             {nav.map(([href, label]) => (
@@ -33,12 +33,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             ))}
           </nav>
           <a
-            href={`/m/${user.venue.slug}?table=1`}
+            href={`/q/${user.venue.slug}?table=1`}
             target="_blank"
             className="chip px-3 py-1.5 text-sm"
             rel="noreferrer"
           >
-            👁 View menu
+            ◉ View one-QR page
           </a>
           <span className="hidden text-sm muted sm:inline">{user.venue.name}</span>
           <LogoutButton />

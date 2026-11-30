@@ -32,6 +32,17 @@ model Venue {
   instagram       String?
   hours           String?
   address         String?
+
+  // OneQR owned layer: branding, onboarding and the single-code hub.
+  logoUrl         String?
+  brandJson       String   @default("{}")
+  aiKey           String?
+  toursUrl        String?
+  reviewsUrl      String?
+  featureTours    Boolean  @default(true)
+  featureReviews  Boolean  @default(true)
+  featureAgent    Boolean  @default(false)
+  onboarded       Boolean  @default(false)
   createdAt       DateTime @default(now())
 
   users      User[]

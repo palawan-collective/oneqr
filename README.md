@@ -1,134 +1,48 @@
-# 🍽️ Sofra
+# OneQR — one code, everything
 
-**Open-source QR menu and table service for restaurants, cafés, bars and hotels, with a pluggable payment layer that ships with a demo provider.**
+One branded QR code replaces the five codes a restaurant or resort usually puts on a table: menu, room ordering, payment, tours, reviews and guest messages.
 
-*Türkçe README için: [README.tr.md](README.tr.md)*
+The customer buys an outcome, not software: they pay, get a live link and a printable QR card, and never install anything.
 
-Sofra turns every table into a live QR menu. Guests scan the table's QR code and get the menu in their language; they can call a waiter, request the bill, order from the table and split the bill. Payment runs through a demo provider for now; real providers are on the roadmap. Staff see everything land on a live panel the second it happens. No app downloads, no POS hardware, no commission. It runs on your own server.
+## What is in this repo
 
-> "Sofra" is Turkish for a set dining table.
+- `/onboard` — five-minute setup wizard: business details, logo, brand colours and guidelines, button toggles, AI key, agent choice.
+- `/q/[slug]` — the single-code guest hub with all enabled buttons and the built-in agent chat.
+- `/m/[slug]` — the guest menu, shared cart, table ordering, bill requests and live staff panel (the upstream engine).
+- `/admin` — owner dashboard: live orders, menu editor, tables, analytics, settings.
+- `/api/onboard` — creates the venue, owner account and tables in one transaction.
+- `/api/agent` — server-side agent call using the owner's own AI key. The key is never sent to the browser.
 
-## Live demo
-
-**[sofra-demo.onrender.com](https://sofra-demo.onrender.com)**
-
-- Guest menu: [/m/demo?table=1](https://sofra-demo.onrender.com/m/demo?table=1)
-- Staff panel: [/admin](https://sofra-demo.onrender.com/admin) · `admin@sofra.local` / `sofra123`
-
-The demo runs on a free instance: it sleeps after 15 minutes idle (first request takes about a minute to wake it) and resets to seed data when it restarts. Order and pay freely, nothing you do there sticks around.
-
-## Features
-
-- **Table-tied QR menus:** each table gets its own QR; scanning opens the menu already tagged with the table number
-- **Instant updates:** change a price once, every table sees it live
-- **Multilingual:** menu content is translated data (per-language fields), never baked into images; add languages in settings
-- **Categories & subcategories** with photos or emoji, prep times, dietary tags (popular / vegetarian / vegan / spicy / gluten-free)
-- **Option groups:** portions with their own prices, paid extras, sizes, sugar levels
-- **Live table actions:** call waiter & request bill, streamed to the staff panel over SSE
-- **Shared table ordering:** one cart per table, not per phone. Everyone seated
-  together adds from their own device and sees the change on their screen the
-  moment it happens, and the table sends a single order, so the kitchen never
-  receives one party's food as unrelated tickets. Notes, server-side pricing,
-  live order statuses
-- **Pay at the table:** pluggable payment layer; ships with a demo provider, Stripe/iyzico adapters are on the roadmap
-- **Pay at the table, together or separately:** the whole bill in one go, an even
-  share each, or an amount someone types in. Everyone pays from their own phone
-  and the remaining total updates for the whole table at once
-- **Feature toggles:** waiter / bill / ordering / payments can each be switched per venue
-- **Theming:** per-venue brand color, light / dark / auto
-- **Printable QR sheets:** one card per table, ready for lamination
-- **Scan analytics:** scans per day and per table, request/order/revenue counters
-- **Self-host friendly:** Prisma + SQLite in a single file, versioned migrations, single Docker container
-
-## Quick start
-
-Requires **Node.js >= 18.18**.
+## Run locally
 
 ```bash
-git clone https://github.com/NecmiKural/sofra.git sofra && cd sofra
+npm ci
 cp .env.example .env
-npm install         # runs `prisma generate`
-npm run db:seed     # applies migrations, then seeds a demo venue with a full bilingual menu
+# set SESSION_SECRET and DATABASE_URL in .env
+npm run db:seed     # optional demo venue
 npm run dev
 ```
 
-- Guest menu: http://localhost:3000/m/demo?table=1
-- Staff panel: http://localhost:3000/admin with `admin@sofra.local` / `sofra123`
-
-Changed the schema? `npm run db:migrate` creates and applies a new migration
-(`npm run db:push` is the no-migration shortcut for throwaway experiments).
+Open `http://localhost:3000/onboard` to create your first venue, or `/m/demo?table=1` for the seeded guest page. Demo staff login: `admin@sofra.local` / `sofra123`.
 
 ## Deploy
 
-### Docker
-
-The release workflow publishes a multi-arch image when a version tag is pushed;
-no image has been published yet, so build and run it with the bundled compose
-file. Migrations run automatically on start. Set `SEED_DEMO=1` on the first run
-to load the demo venue.
+Designed for a small VPS (Coolify or plain Node). Runtime needs Node 18+ and SQLite; no separate database server and no GPU.
 
 ```bash
-docker compose up --build
+npm run build
+npm start
 ```
 
-### Render
+The SQLite file lives in `data/` and uploaded logos in `public/uploads/`. Both must be persistent volumes. Measured installed footprint should be checked on the target host before deploy; source is under 1 MB, the runtime is normally a few hundred MB.
 
-The repo ships a [`render.yaml`](render.yaml) blueprint. Point Render at your fork
-and it builds the Dockerfile, generates a session secret and boots a free instance.
+## Selling it
 
-Any host that runs a container with a persistent volume works the same way:
-Sofra needs one long-lived process (the live panel holds an SSE connection) and
-a writable directory for the SQLite file.
+- **DIY:** customer runs `/onboard` themselves, pastes their own AI key.
+- **Done for you:** we run onboarding, import the menu and brand guide, print the cards, and keep it updated. Charge more.
 
-## How it works
+Never show the upstream project name, licence or parts list on a customer-facing page. Sell the outcome.
 
-1. **Guest scans the table QR** → `/m/{venue}?table=N` opens, menu is rendered in their language.
-2. **They browse, order, call, or request the bill** → requests are validated and priced server-side.
-3. **Staff sees it live** → the panel at `/admin` receives events over Server-Sent Events, tagged with the table number. Nothing to refresh.
+## Licence and attribution
 
-## Project structure
-
-```
-prisma/schema.prisma   # data model
-prisma/migrations/     # versioned SQL migrations
-scripts/seed.ts        # demo data
-src/lib/db.ts          # PrismaClient singleton
-src/lib/repo.ts        # typed data access layer
-src/lib/payments/      # payment provider abstraction (mock, stripe skeleton)
-src/app/m/[slug]/      # guest menu
-src/app/admin/         # staff panel (live, menu editor, tables, analytics, settings)
-src/app/api/           # REST + SSE endpoints
-```
-
-See [ROADMAP.md](ROADMAP.md) for what's next.
-
-## Configuration
-
-| Env var | Default | Description |
-|---|---|---|
-| `DATABASE_URL` | `file:../data/sofra.db` | Prisma SQLite connection string. Relative paths resolve from `prisma/`; use an absolute one in containers (`file:/app/data/sofra.db`) |
-| `SESSION_SECRET` | dev fallback | Sign-in cookie secret, set a long random string |
-| `TABLE_TOKEN_SECRET` | `SESSION_SECRET` | Signs the per-table QR tokens. Changing it invalidates printed QR sheets |
-| `BASE_URL` | request host | Used on printable QR sheets |
-| `SEED_DEMO` | unset | Set to `1` to seed the demo venue on container start |
-| `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` | `admin@sofra.local` / `sofra123` | Seed credentials |
-
-## Security notes
-
-Each table's QR link carries a signed token (`?t=`) derived from `TABLE_TOKEN_SECRET`. Guest
-endpoints reject a table number that arrives without its token, so ordering, waiter calls and
-payments need a real scan rather than a guessed number. An unsigned link still renders the
-menu, just read-only. Guest writes are rate limited per IP and table, and duplicate open
-requests are coalesced per table.
-
-Rate limiting is an in-process fixed window, so it only covers a single instance; the multi-instance
-story lands with the Redis event bus in v1.0. Rotating `TABLE_TOKEN_SECRET` (or `SESSION_SECRET`,
-which it falls back to) invalidates printed QR codes, so reprint them from **Tables → Print QR sheet**.
-
-## Contributing
-
-Issues and PRs are welcome. Keep PRs focused, describe the venue scenario you're solving, and add seed data when a feature needs it.
-
-## License
-
-[Apache License 2.0](LICENSE)
+This product is a modified derivative of the Apache-2.0 licensed Sofra project by NecmiKural. The upstream `LICENSE` is preserved unchanged and `NOTICE.md` records the changes. Apache-2.0 permits commercial redistribution with attribution, licence text and change notices kept intact.

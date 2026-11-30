@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Sofra: open-source QR menu & table service",
+  title: "OneQR — one code, everything",
   description:
-    "Turn every table into a live QR menu: instant updates, multilingual, call waiter, request bill, order and pay. Self-hosted, no commission.",
+    "One branded QR code for your menu, room orders, payments, tours, reviews and guest messages. Set up in minutes.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

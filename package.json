@@ -1,8 +1,8 @@
 {
-  "name": "sofra",
-  "version": "0.1.0",
+  "name": "oneqr",
+  "version": "0.2.0",
   "private": true,
-  "description": "Open-source QR menu and table service for restaurants.",
+  "description": "OneQR — one code for menu, room orders, payments, tours, reviews and guest messages.",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=18.18.0"

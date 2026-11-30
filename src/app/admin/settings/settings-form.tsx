@@ -23,6 +23,14 @@ type Venue = {
   instagram: string | null;
   hours: string | null;
   address: string | null;
+  logoUrl: string | null;
+  brandJson: string;
+  aiKey: string | null;
+  toursUrl: string | null;
+  reviewsUrl: string | null;
+  featureTours: boolean;
+  featureReviews: boolean;
+  featureAgent: boolean;
 };
 
 export default function SettingsForm({ venue }: { venue: Venue }) {
@@ -30,6 +38,14 @@ export default function SettingsForm({ venue }: { venue: Venue }) {
   const initialWelcome = (() => {
     try {
       return JSON.parse(venue.welcomeJson) as Record<string, string>;
+    } catch {
+      return {};
+    }
+  })();
+
+  const initialBrand = (() => {
+    try {
+      return JSON.parse(venue.brandJson) as Record<string, string>;
     } catch {
       return {};
     }
@@ -49,14 +65,41 @@ export default function SettingsForm({ venue }: { venue: Venue }) {
     featureBill: venue.featureBill,
     featureOrdering: venue.featureOrdering,
     featurePayments: venue.featurePayments,
+    featureTours: venue.featureTours,
+    featureReviews: venue.featureReviews,
+    featureAgent: venue.featureAgent,
   });
   const [paymentProvider, setPaymentProvider] = useState(venue.paymentProvider);
   const [phone, setPhone] = useState(venue.phone ?? "");
   const [whatsapp, setWhatsapp] = useState(venue.whatsapp ?? "");
   const [instagram, setInstagram] = useState(venue.instagram ?? "");
   const [hours, setHours] = useState(venue.hours ?? "");
+  const [logoDataUrl, setLogoDataUrl] = useState("");
+  const [brandNotes, setBrandNotes] = useState(initialBrand.notes ?? "");
+  const [accent, setAccent] = useState(initialBrand.accent ?? "#f59e0b");
+  const [aiKey, setAiKey] = useState(venue.aiKey ?? "");
+  const [toursUrl, setToursUrl] = useState(venue.toursUrl ?? "");
+  const [reviewsUrl, setReviewsUrl] = useState(venue.reviewsUrl ?? "");
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  const pickLogo = (file?: File) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 400 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height);
+        setLogoDataUrl(c.toDataURL("image/png"));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const save = async () => {
     setBusy(true);
@@ -78,6 +121,11 @@ export default function SettingsForm({ venue }: { venue: Venue }) {
           whatsapp: whatsapp || null,
           instagram: instagram || null,
           hours: hours || null,
+          logoUrl: logoDataUrl || venue.logoUrl,
+          brandJson: JSON.stringify({ primary: themePrimary, accent, font: initialBrand.font ?? "system", notes: brandNotes }),
+          aiKey: aiKey || null,
+          toursUrl: toursUrl || null,
+          reviewsUrl: reviewsUrl || null,
         }),
       });
       if (res.ok) {
@@ -94,6 +142,9 @@ export default function SettingsForm({ venue }: { venue: Venue }) {
     ["featureBill", "🧾 Request bill"],
     ["featureOrdering", "🛒 Table ordering"],
     ["featurePayments", "💳 Online payments"],
+    ["featureTours", "🛺 Local tours"],
+    ["featureReviews", "⭐ Reviews"],
+    ["featureAgent", "✦ Built-in agent"],
   ] as const;
 
   return (
@@ -189,6 +240,47 @@ export default function SettingsForm({ venue }: { venue: Venue }) {
             <span className="rounded-xl px-4 py-2 text-sm font-semibold text-white" style={{ background: themePrimary }}>
               Preview
             </span>
+          </div>
+        </section>
+
+        <section className="card space-y-3 p-5">
+          <h2 className="font-semibold">Brand &amp; one-QR page</h2>
+          <div className="flex flex-wrap items-center gap-4">
+            {venue.logoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={logoDataUrl || venue.logoUrl} alt="Logo" className="h-16 w-16 rounded-xl object-contain" />
+            )}
+            <label className="block text-sm">
+              <span className="muted">Upload logo</span>
+              <input className="input mt-1" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => pickLogo(e.target.files?.[0])} />
+            </label>
+            <label className="block text-sm">
+              <span className="muted">Accent colour</span>
+              <input type="color" className="mt-1 h-10 w-20 cursor-pointer rounded border line" value={accent} onChange={(e) => setAccent(e.target.value)} />
+            </label>
+          </div>
+          <label className="block text-sm">
+            <span className="muted">Brand guidelines / notes</span>
+            <textarea className="input mt-1" rows={3} value={brandNotes} onChange={(e) => setBrandNotes(e.target.value)} placeholder="Tone, fonts, words to avoid..." />
+          </label>
+          <a className="text-sm underline" href={`/q/${venue.slug}?table=1`} target="_blank" rel="noreferrer">Open your one-QR guest page ↗</a>
+        </section>
+
+        <section className="card space-y-3 p-5">
+          <h2 className="font-semibold">Agent &amp; links</h2>
+          <label className="block text-sm">
+            <span className="muted">Your AI key (stored on the server, never shown to guests)</span>
+            <input className="input mt-1" type="password" value={aiKey} onChange={(e) => setAiKey(e.target.value)} placeholder="sk-or-..." />
+          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm">
+              <span className="muted">Tours link</span>
+              <input className="input mt-1" value={toursUrl} onChange={(e) => setToursUrl(e.target.value)} placeholder="https://..." />
+            </label>
+            <label className="block text-sm">
+              <span className="muted">Reviews link</span>
+              <input className="input mt-1" value={reviewsUrl} onChange={(e) => setReviewsUrl(e.target.value)} placeholder="https://..." />
+            </label>
           </div>
         </section>
 

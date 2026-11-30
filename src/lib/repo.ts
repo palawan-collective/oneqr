@@ -39,6 +39,15 @@ export type Venue = {
   instagram: string | null;
   hours: string | null;
   address: string | null;
+  logoUrl: string | null;
+  brandJson: string;
+  aiKey: string | null;
+  toursUrl: string | null;
+  reviewsUrl: string | null;
+  featureTours: boolean;
+  featureReviews: boolean;
+  featureAgent: boolean;
+  onboarded: boolean;
 };
 
 export type User = {
@@ -160,6 +169,10 @@ function mapVenue(r: VenueRecord): Venue {
     paymentProvider: r.paymentProvider,
     phone: r.phone, whatsapp: r.whatsapp, instagram: r.instagram,
     hours: r.hours, address: r.address,
+    logoUrl: r.logoUrl, brandJson: r.brandJson, aiKey: r.aiKey,
+    toursUrl: r.toursUrl, reviewsUrl: r.reviewsUrl,
+    featureTours: r.featureTours, featureReviews: r.featureReviews,
+    featureAgent: r.featureAgent, onboarded: r.onboarded,
   };
 }
 
@@ -191,10 +204,13 @@ const VENUE_FIELDS = [
   "name", "welcomeJson", "currency", "languages", "defaultLang", "themePrimary",
   "themeMode", "featureWaiter", "featureBill", "featureOrdering", "featurePayments",
   "paymentProvider", "phone", "whatsapp", "instagram", "hours", "address",
+  "logoUrl", "brandJson", "aiKey", "toursUrl", "reviewsUrl",
+  "featureTours", "featureReviews", "featureAgent", "onboarded",
 ] as const;
 
 const VENUE_BOOLEANS: ReadonlySet<string> = new Set([
   "featureWaiter", "featureBill", "featureOrdering", "featurePayments",
+  "featureTours", "featureReviews", "featureAgent", "onboarded",
 ]);
 
 export async function updateVenue(id: string, patch: Record<string, unknown>): Promise<Venue | null> {
